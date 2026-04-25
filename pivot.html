@@ -1,0 +1,2027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meeting Debrief</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=Neue+Haas+Grotesk+Display+Pro:wght@400;500;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #111118;
+    --bg3: #1a1a24;
+    --border: #2a2a3a;
+    --border2: #3a3a50;
+    --text: #e8e8f0;
+    --text2: #9090b0;
+    --text3: #5a5a78;
+    --accent: #6c63ff;
+    --accent2: #8b83ff;
+    --decision: #22d3a0;
+    --action: #f59e0b;
+    --info: #60a5fa;
+    --schedule: #a78bfa;
+    --question: #f472b6;
+    --reminder: #fb923c;
+    --danger: #f87171;
+    --success: #34d399;
+    --amber: #fbbf24;
+    --glow: rgba(108,99,255,0.15);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── LANDING PAGE ── */
+  #landing {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .landing-grid {
+    position: absolute;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(108,99,255,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(108,99,255,0.06) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+  }
+
+  .landing-orb {
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(108,99,255,0.15) 0%, transparent 70%);
+    border-radius: 50%;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    animation: pulse 4s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { transform: translate(-50%,-50%) scale(1); opacity:0.6; }
+    50% { transform: translate(-50%,-50%) scale(1.1); opacity:1; }
+  }
+
+  .landing-content {
+    position: relative;
+    text-align: center;
+    max-width: 700px;
+    padding: 2rem;
+  }
+
+  .company-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(108,99,255,0.12);
+    border: 1px solid rgba(108,99,255,0.3);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--accent2);
+    text-transform: uppercase;
+    margin-bottom: 2.5rem;
+  }
+
+  .company-badge::before {
+    content:'';
+    width:6px; height:6px;
+    border-radius:50%;
+    background: var(--accent);
+    animation: blink 2s infinite;
+  }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+  .landing-title {
+    font-size: clamp(52px, 8vw, 88px);
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    margin-bottom: 1rem;
+  }
+
+  .landing-title .ps { color: var(--accent); }
+  .landing-title .dash { color: var(--text3); }
+  .landing-title .num { color: var(--text); }
+
+  .landing-subtitle {
+    font-size: 18px;
+    color: var(--text2);
+    line-height: 1.6;
+    margin-bottom: 1rem;
+    font-weight: 300;
+  }
+
+  .tagline {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--text3);
+    letter-spacing: 0.1em;
+    margin-bottom: 3rem;
+  }
+
+  .shortcuts-preview {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 3rem;
+  }
+
+  .sc-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text2);
+  }
+
+  .sc-pill kbd {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 3px;
+    padding: 1px 6px;
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  .sc-pill.d kbd { color: var(--decision); border-color: var(--decision); }
+  .sc-pill.a kbd { color: var(--action); border-color: var(--action); }
+  .sc-pill.i kbd { color: var(--info); border-color: var(--info); }
+  .sc-pill.s kbd { color: var(--schedule); border-color: var(--schedule); }
+  .sc-pill.q kbd { color: var(--question); border-color: var(--question); }
+  .sc-pill.r kbd { color: var(--reminder); border-color: var(--reminder); }
+
+  .start-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 16px 36px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .start-btn::before {
+    content:'';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .start-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(108,99,255,0.4); }
+  .start-btn:hover::before { opacity:1; }
+  .start-btn:active { transform: translateY(0); }
+
+  .start-btn svg { width:18px; height:18px; }
+
+  /* ── APP SHELL ── */
+  #app { display: none; min-height: 100vh; }
+
+  .app-header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 52px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-logo {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 30px;
+    font-weight: 600;
+    color: var(--accent2);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .header-logo span { color: var(--text3); font-weight: 400; }
+
+  .header-nav {
+    display: flex;
+    gap: 4px;
+  }
+
+  .nav-btn {
+    background: none;
+    border: none;
+    color: var(--text2);
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+
+  .nav-btn:hover, .nav-btn.active { background: var(--bg3); color: var(--text); }
+  .nav-btn.active { color: var(--accent2); }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .admin-selector {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 12px;
+    padding: 5px 10px;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .btn-sm {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text2);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 12px;
+    padding: 5px 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-sm:hover { border-color: var(--accent); color: var(--accent2); }
+  .btn-primary-sm {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn-primary-sm:hover { background: var(--accent2); color:#fff; }
+
+  /* ── MAIN LAYOUT ── */
+  .app-body {
+    display: grid;
+    grid-template-columns: 240px 1fr 300px;
+    height: calc(100vh - 52px);
+    overflow: hidden;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .sidebar-header {
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .sidebar-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text3);
+  }
+
+  .sidebar-sessions {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+  }
+
+  .session-item {
+    padding: 10px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-bottom: 2px;
+    border: 1px solid transparent;
+  }
+
+  .session-item:hover { background: var(--bg3); }
+  .session-item.active { background: var(--bg3); border-color: var(--accent); }
+
+  .session-date {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+    margin-bottom: 2px;
+  }
+
+  .session-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .session-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .session-score {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-weight: 500;
+  }
+
+  .score-high { background: rgba(34,211,160,0.15); color: var(--decision); }
+  .score-mid { background: rgba(245,158,11,0.15); color: var(--action); }
+  .score-low { background: rgba(248,113,113,0.15); color: var(--danger); }
+
+  .sparkline-mini {
+    flex: 1;
+    height: 16px;
+  }
+
+  /* ── CENTER ── */
+  .center-panel {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--bg);
+  }
+
+  /* Entry bar */
+  .entry-bar {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+  }
+
+  .entry-type-indicator {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  .type-badge {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    border: 1px solid;
+    opacity: 0.4;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-weight: 500;
+  }
+
+  .type-badge.active { opacity: 1; }
+  .type-badge kbd { font-size: 9px; }
+
+  .tb-D { color: var(--decision); border-color: var(--decision); }
+  .tb-D.active { background: rgba(34,211,160,0.12); }
+  .tb-A { color: var(--action); border-color: var(--action); }
+  .tb-A.active { background: rgba(245,158,11,0.12); }
+  .tb-I { color: var(--info); border-color: var(--info); }
+  .tb-I.active { background: rgba(96,165,250,0.12); }
+  .tb-S { color: var(--schedule); border-color: var(--schedule); }
+  .tb-S.active { background: rgba(167,139,250,0.12); }
+  .tb-Q { color: var(--question); border-color: var(--question); }
+  .tb-Q.active { background: rgba(244,114,182,0.12); }
+  .tb-R { color: var(--reminder); border-color: var(--reminder); }
+  .tb-R.active { background: rgba(251,146,60,0.12); }
+
+  .entry-input-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .entry-type-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+
+  #main-input {
+    flex: 1;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    padding: 9px 14px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  #main-input:focus { border-color: var(--accent); }
+  #main-input::placeholder { color: var(--text3); }
+
+  .entry-hint {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--text3);
+    margin-top: 6px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .entry-hint span { display:flex; align-items:center; gap:4px; }
+  .entry-hint kbd {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 3px;
+    padding: 0 4px;
+    font-size: 9px;
+  }
+
+  /* Action extra fields */
+  .action-fields {
+    display: none;
+    gap: 8px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+
+  .action-fields.show { display: flex; }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .field-label {
+    font-size: 10px;
+    color: var(--text3);
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .field-input {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    padding: 5px 8px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .field-input:focus { border-color: var(--action); }
+
+  /* Entries list */
+  .entries-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+  }
+
+  .entries-list::-webkit-scrollbar { width: 4px; }
+  .entries-list::-webkit-scrollbar-track { background: transparent; }
+  .entries-list::-webkit-scrollbar-thumb { background: var(--border2); border-radius:2px; }
+
+  .entry-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    transition: all 0.2s;
+    animation: slideIn 0.2s ease;
+    position: relative;
+  }
+
+  @keyframes slideIn {
+    from { opacity:0; transform: translateY(-6px); }
+    to { opacity:1; transform: translateY(0); }
+  }
+
+  .entry-card:hover { border-color: var(--border2); }
+  .entry-card:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .entry-card.type-D { border-left: 3px solid var(--decision); }
+  .entry-card.type-A { border-left: 3px solid var(--action); }
+  .entry-card.type-I { border-left: 3px solid var(--info); }
+  .entry-card.type-S { border-left: 3px solid var(--schedule); }
+  .entry-card.type-Q { border-left: 3px solid var(--question); }
+  .entry-card.type-R { border-left: 3px solid var(--reminder); }
+
+  .entry-type-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    padding: 2px 7px;
+    border-radius: 3px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .tag-D { background: rgba(34,211,160,0.15); color: var(--decision); }
+  .tag-A { background: rgba(245,158,11,0.15); color: var(--action); }
+  .tag-I { background: rgba(96,165,250,0.15); color: var(--info); }
+  .tag-S { background: rgba(167,139,250,0.15); color: var(--schedule); }
+  .tag-Q { background: rgba(244,114,182,0.15); color: var(--question); }
+  .tag-R { background: rgba(251,146,60,0.15); color: var(--reminder); }
+
+  .entry-body { flex: 1; min-width: 0; }
+
+  .entry-text {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text);
+    margin-bottom: 4px;
+    word-break: break-word;
+  }
+
+  .entry-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+
+  .meta-chip {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    color: var(--text3);
+    background: var(--bg3);
+    border-radius: 4px;
+    padding: 2px 7px;
+  }
+
+  .priority-chip {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 4px;
+  }
+
+  .p-high { background: rgba(248,113,113,0.15); color: var(--danger); }
+  .p-mid { background: rgba(245,158,11,0.15); color: var(--action); }
+  .p-low { background: rgba(34,211,160,0.15); color: var(--decision); }
+
+  .entry-actions-row {
+    display: flex;
+    gap: 6px;
+    margin-left: auto;
+  }
+
+  .icon-btn {
+    background: none;
+    border: none;
+    color: var(--text3);
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 4px;
+    transition: all 0.15s;
+    font-size: 11px;
+  }
+
+  .icon-btn:hover { color: var(--text); background: var(--bg3); }
+
+  .complete-btn {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border2);
+    background: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+
+  .complete-btn:hover { border-color: var(--decision); background: rgba(34,211,160,0.1); }
+  .complete-btn.done { background: var(--decision); border-color: var(--decision); }
+
+  .overdue-badge {
+    font-size: 9px;
+    background: rgba(251,191,36,0.15);
+    color: var(--amber);
+    border-radius: 3px;
+    padding: 1px 5px;
+    font-weight: 600;
+  }
+
+  /* session header */
+  .session-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .session-title-edit {
+    background: none;
+    border: none;
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    outline: none;
+    width: 280px;
+  }
+
+  .session-title-edit:focus { border-bottom: 1px solid var(--accent); }
+
+  .filter-bar {
+    display: flex;
+    gap: 4px;
+  }
+
+  .filter-btn {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    color: var(--text2);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'Space Grotesk', sans-serif;
+  }
+
+  .filter-btn:hover, .filter-btn.active { border-color: var(--accent); color: var(--accent2); background: rgba(108,99,255,0.1); }
+
+  /* ── RIGHT PANEL ── */
+  .right-panel {
+    background: var(--bg2);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .panel-section {
+    border-bottom: 1px solid var(--border);
+    padding: 14px;
+  }
+
+  .panel-section-title {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Health Score */
+  .health-score-display {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+
+  .score-ring {
+    width: 60px; height: 60px;
+    flex-shrink: 0;
+  }
+
+  .score-breakdown { flex: 1; }
+
+  .score-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .score-item-label { font-size: 10px; color: var(--text2); }
+
+  .score-bar-track {
+    width: 80px; height: 3px;
+    background: var(--bg3);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .score-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.8s ease;
+  }
+
+  .score-item-val {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--text2);
+    width: 28px;
+    text-align: right;
+  }
+
+  /* Attendees */
+  .attendee-list { display: flex; flex-direction: column; gap: 6px; }
+
+  .attendee-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: var(--bg3);
+    border: 1px solid transparent;
+    transition: all 0.15s;
+  }
+
+  .attendee-row.active-admin { border-color: var(--accent); }
+
+  .attendee-avatar {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .attendee-name { font-size: 12px; flex: 1; }
+  .attendee-role { font-size: 10px; color: var(--text3); }
+
+  .attendee-count {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    background: var(--bg2);
+    border-radius: 3px;
+    padding: 2px 5px;
+    color: var(--text2);
+  }
+
+  /* Stats */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .stat-box {
+    background: var(--bg3);
+    border-radius: 6px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+  }
+
+  .stat-val {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.1;
+  }
+
+  .stat-label { font-size: 10px; color: var(--text3); margin-top: 2px; }
+
+  /* Timeline */
+  .timeline-panel {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+  }
+
+  .timeline-panel::-webkit-scrollbar { width: 3px; }
+  .timeline-panel::-webkit-scrollbar-thumb { background: var(--border2); }
+
+  .timeline-item {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .tl-line-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 12px;
+    flex-shrink: 0;
+  }
+
+  .tl-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--border2);
+    flex-shrink: 0;
+    margin-top: 4px;
+  }
+
+  .tl-dot.current { background: var(--accent); }
+
+  .tl-line {
+    width: 1px;
+    flex: 1;
+    background: var(--border);
+    margin-top: 3px;
+    min-height: 20px;
+  }
+
+  .tl-content { flex: 1; }
+
+  .tl-date {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--text3);
+  }
+
+  .tl-name { font-size: 12px; font-weight: 500; margin: 2px 0; }
+
+  .tl-score {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    margin-bottom: 3px;
+  }
+
+  .tl-sparkline {
+    width: 100%;
+    height: 20px;
+  }
+
+  /* Export modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.show { display: flex; }
+
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 12px;
+    width: 540px;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+  }
+
+  .modal-header {
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-title { font-size: 15px; font-weight: 600; }
+
+  .modal-body {
+    padding: 16px 18px;
+    overflow-y: auto;
+    flex: 1;
+  }
+
+  .export-preview {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    line-height: 1.7;
+    color: var(--text2);
+    white-space: pre-wrap;
+    max-height: 360px;
+    overflow-y: auto;
+  }
+
+  .modal-footer {
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  /* New session modal */
+  .form-row { margin-bottom: 12px; }
+  .form-label { font-size: 11px; color: var(--text3); margin-bottom: 4px; display: block; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; }
+  .form-control {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    padding: 8px 12px;
+    outline: none;
+  }
+  .form-control:focus { border-color: var(--accent); }
+
+  /* Cost calc */
+  .cost-display {
+    background: linear-gradient(135deg, rgba(108,99,255,0.1), rgba(108,99,255,0.05));
+    border: 1px solid rgba(108,99,255,0.3);
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+    margin-top: 8px;
+  }
+
+  .cost-val {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--accent2);
+  }
+
+  .cost-label { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  /* Focus styles */
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* Scroll */
+  * { scrollbar-width: thin; scrollbar-color: var(--border2) transparent; }
+
+  /* Responsive helpers */
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 200px;
+    color: var(--text3);
+    font-size: 13px;
+    gap: 8px;
+  }
+
+  .empty-state .big { font-size: 32px; }
+
+  /* Cost calculator in panel */
+  .calc-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    gap: 6px;
+  }
+
+  .calc-input {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    padding: 4px 8px;
+    width: 80px;
+    outline: none;
+    text-align: right;
+  }
+
+  .calc-input:focus { border-color: var(--accent); }
+
+  .duration-hint {
+    font-size: 10px;
+    color: var(--text3);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .tab-view { display: none; }
+  .tab-view.active { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
+
+</style>
+</head>
+<body>
+
+<!-- ══════════════ LANDING ══════════════ -->
+<div id="landing">
+  <div class="landing-grid"></div>
+  <div class="landing-orb"></div>
+  <div class="landing-content">
+    <div class="company-badge">Precision Systems </div>
+    <h1 class="landing-title">
+      <span class="ps">Post</span><span class="dash">-</span><span class="num">Meeting<br>Debrief</span>
+    </h1>
+    <p class="landing-subtitle">Keyboard-first meeting intelligence. Transform raw notes into a typed, attributed, priority-annotated action log — in seconds.</p>
+  
+
+   
+
+    <button class="start-btn" onclick="launchApp()">
+      Start Debrief
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════ APP ══════════════ -->
+<div id="app">
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-logo"><span></span> &nbsp;&nbsp; Pivot</div>
+    <nav class="header-nav">
+      <button class="nav-btn active" onclick="switchTab('debrief',this)">Debrief</button>
+      <button class="nav-btn" onclick="switchTab('timeline',this)">Timeline</button>
+      <button class="nav-btn" onclick="switchTab('digest',this)">Digest</button>
+    </nav>
+    <div class="header-right">
+      <label style="font-size:24px;color:var(--text3)">Admin:</label>
+      <select class="admin-selector" id="adminSelector" onchange="switchAdmin(this.value)"></select>
+      <button class="btn-sm" onclick="showNewSession()">+ New Date</button>
+      <button class="btn-sm btn-primary-sm" onclick="showExport()">Export ↗</button>
+    </div>
+  </header>
+
+  <div class="app-body">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <span class="sidebar-title">Sessions</span>
+        <button class="btn-sm" onclick="showNewSession()" style="font-size:11px;padding:3px 8px">+ New</button>
+      </div>
+      <div class="sidebar-sessions" id="sessionList"></div>
+    </aside>
+
+    <!-- Center -->
+    <main class="center-panel">
+
+      <!-- DEBRIEF TAB -->
+      <div class="tab-view active" id="tab-debrief">
+
+        <div class="session-header-bar">
+          <input type="text" class="session-title-edit" id="sessionTitleEdit" value="Sprint Planning Sync" onchange="updateSessionTitle(this.value)">
+          <div class="filter-bar">
+            <button class="filter-btn active" onclick="setFilter('all',this)" data-filter="all">All</button>
+            <button class="filter-btn" onclick="setFilter('mine',this)" data-filter="mine">My Items</button>
+            <button class="filter-btn" onclick="setFilter('overdue',this)" data-filter="overdue">Overdue</button>
+            <button class="filter-btn" onclick="setFilter('high',this)" data-filter="high">High Priority</button>
+          </div>
+        </div>
+
+        <div class="entry-bar">
+          <div class="entry-type-indicator">
+            <div class="type-badge tb-D active" onclick="setType('D')" data-type="D"><kbd>D</kbd> Decision</div>
+            <div class="type-badge tb-A" onclick="setType('A')" data-type="A"><kbd>A</kbd> Action</div>
+            <div class="type-badge tb-I" onclick="setType('I')" data-type="I"><kbd>I</kbd> Info</div>
+            <div class="type-badge tb-S" onclick="setType('S')" data-type="S"><kbd>S</kbd> Schedule</div>
+            <div class="type-badge tb-Q" onclick="setType('Q')" data-type="Q"><kbd>Q</kbd> Question</div>
+            <div class="type-badge tb-R" onclick="setType('R')" data-type="R"><kbd>R</kbd> Reminder</div>
+          </div>
+
+          <div class="entry-input-row">
+            <div class="entry-type-dot" id="typeDot" style="background:var(--decision)"></div>
+            <input type="text" id="main-input" placeholder="Type D/A/I/S/Q/R to tag, then your note… Enter to submit" autocomplete="off">
+          </div>
+
+          <div class="action-fields" id="actionFields">
+            <div class="field-group">
+              <div class="field-label">Assignee</div>
+              <select class="field-input" id="assigneeField">
+                <option value="">— pick —</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <div class="field-label">Due Date</div>
+              <input type="date" class="field-input" id="dueDateField">
+            </div>
+            <div class="field-group">
+              <div class="field-label">Priority</div>
+              <select class="field-input" id="priorityField">
+                <option value="low">Low</option>
+                <option value="mid" selected>Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="entry-hint">
+            <span><kbd>D</kbd><kbd>A</kbd><kbd>I</kbd><kbd>S</kbd><kbd>Q</kbd><kbd>R</kbd> tag type</span>
+            <span><kbd>Enter</kbd> submit</span>
+            <span><kbd>Esc</kbd> clear</span>
+            <span><kbd>↑</kbd><kbd>↓</kbd> navigate cards</span>
+            <span><kbd>Tab</kbd> cycle action fields</span>
+          </div>
+        </div>
+
+        <div class="entries-list" id="entriesList" role="list"></div>
+      </div>
+
+      <!-- TIMELINE TAB -->
+      <div class="tab-view" id="tab-timeline">
+        <div style="padding:16px;border-bottom:1px solid var(--border);font-size:20px;font-weight:600;">Historical Session Timeline</div>
+        <div style="flex:1;overflow-y:auto;padding:16px;" id="timelineTabContent"></div>
+      </div>
+
+      <!-- DIGEST TAB -->
+      <div class="tab-view" id="tab-digest">
+        <div style="padding:16px;border-bottom:1px solid var(--border);font-size:20px;font-weight:600;">Weekly Digest Composer</div>
+        <div style="flex:1;overflow-y:auto;padding:16px;" id="digestContent"></div>
+      </div>
+
+    </main>
+
+    <!-- Right panel -->
+    <aside class="right-panel">
+
+      <!-- Health Score -->
+      <div class="panel-section">
+        <div class="panel-section-title">Meeting Health <span id="healthScoreLabel" style="color:var(--decision);font-family:'IBM Plex Mono',monospace;font-size:12px;">—</span></div>
+        <div class="health-score-display">
+          <svg class="score-ring" viewBox="0 0 60 60" id="scoreRing">
+            <circle cx="30" cy="30" r="24" fill="none" stroke="var(--border)" stroke-width="5"/>
+            <circle cx="30" cy="30" r="24" fill="none" stroke="var(--decision)" stroke-width="5"
+              stroke-dasharray="150.8" stroke-dashoffset="150.8" stroke-linecap="round"
+              transform="rotate(-90 30 30)" id="scoreArc" style="transition:stroke-dashoffset 0.8s ease"/>
+            <text x="30" y="34" text-anchor="middle" fill="var(--text)" font-size="11" font-family="IBM Plex Mono" font-weight="600" id="scoreText">0%</text>
+          </svg>
+          <div class="score-breakdown">
+            <div class="score-item">
+              <span class="score-item-label">Decisions</span>
+              <div class="score-bar-track"><div class="score-bar-fill" id="bar-dec" style="background:var(--decision);width:0%"></div></div>
+              <span class="score-item-val" id="val-dec">0%</span>
+            </div>
+            <div class="score-item">
+              <span class="score-item-label">Attribution</span>
+              <div class="score-bar-track"><div class="score-bar-fill" id="bar-att" style="background:var(--action);width:0%"></div></div>
+              <span class="score-item-val" id="val-att">0%</span>
+            </div>
+            <div class="score-item">
+              <span class="score-item-label">Resolution</span>
+              <div class="score-bar-track"><div class="score-bar-fill" id="bar-res" style="background:var(--info);width:0%"></div></div>
+              <span class="score-item-val" id="val-res">0%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="panel-section">
+        <div class="panel-section-title">Session Stats</div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-val" id="stat-total" style="color:var(--text)">0</div>
+            <div class="stat-label">Total Items</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="stat-actions" style="color:var(--action)">0</div>
+            <div class="stat-label">Actions</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="stat-done" style="color:var(--decision)">0</div>
+            <div class="stat-label">Completed</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="stat-overdue" style="color:var(--amber)">0</div>
+            <div class="stat-label">Overdue</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Attendees -->
+      <div class="panel-section">
+        <div class="panel-section-title">Attendees <span style="color:var(--text3);font-family:'IBM Plex Mono',monospace;font-size:10px;" id="attendeeCountLabel"></span></div>
+        <div class="attendee-list" id="attendeeList"></div>
+      </div>
+
+
+
+      <!-- Timeline mini -->
+      <div class="panel-section" style="border-bottom:none">
+        <div class="panel-section-title">Timeline</div>
+      </div>
+      <div class="timeline-panel" id="timelinePanel"></div>
+
+    </aside>
+  </div>
+</div>
+
+<!-- New Session Modal -->
+<div class="modal-overlay" id="newSessionModal">
+  <div class="modal" style="width:420px">
+    <div class="modal-header">
+      <div class="modal-title">New Session</div>
+      <button class="icon-btn" onclick="closeModal('newSessionModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label class="form-label">Session Name</label>
+        <input type="text" class="form-control" id="newSessionName" placeholder="e.g. Sprint Planning Sync">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Date</label>
+        <input type="date" class="form-control" id="newSessionDate">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Attendees (comma separated)</label>
+        <input type="text" class="form-control" id="newSessionAttendees" placeholder="Pooja, Arjun, Riya, Dev">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm" onclick="closeModal('newSessionModal')">Cancel</button>
+      <button class="btn-sm btn-primary-sm" onclick="createSession()">Create Session</button>
+    </div>
+  </div>
+</div>
+
+<!-- Export Modal -->
+<div class="modal-overlay" id="exportModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Export Summary</div>
+      <button class="icon-btn" onclick="closeModal('exportModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="export-preview" id="exportPreview"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm" onclick="closeModal('exportModal')">Close</button>
+      <button class="btn-sm btn-primary-sm" onclick="copyExport()">Copy to Clipboard</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════ STATE ══════════════
+const ADMINS = [
+  { id: 'pooja',  name: 'Pooja Sharma',   role: 'PM',       color: '#6c63ff', bg: '#1e1b4b' },
+  { id: 'arjun',  name: 'Arjun Mehta',    role: 'Eng Lead', color: '#22d3a0', bg: '#0f2e28' },
+  { id: 'riya',   name: 'Riya Kapoor',    role: 'Design',   color: '#f59e0b', bg: '#2e1f0f' },
+  { id: 'dev',    name: 'Dev Nair',       role: 'Analyst',  color: '#60a5fa', bg: '#0f1e2e' },
+];
+
+let currentAdmin = 'pooja';
+let currentSessionId = null;
+let activeFilter = 'all';
+let currentType = 'D';
+let focusedCardIndex = -1;
+
+const TYPE_META = {
+  D: { label: 'Decision',  color: 'var(--decision)', dot: '#22d3a0' },
+  A: { label: 'Action',    color: 'var(--action)',   dot: '#f59e0b' },
+  I: { label: 'Info',      color: 'var(--info)',     dot: '#60a5fa' },
+  S: { label: 'Schedule',  color: 'var(--schedule)', dot: '#a78bfa' },
+  Q: { label: 'Question',  color: 'var(--question)', dot: '#f472b6' },
+  R: { label: 'Reminder',  color: 'var(--reminder)', dot: '#fb923c' },
+};
+
+// Seed data
+let sessions = [
+  {
+    id: 's1', name: 'Sprint Planning Sync', date: '2025-04-14',
+    attendees: ['Pooja', 'Arjun', 'Riya', 'Dev'],
+    entries: [
+      { id:'e1', type:'D', text:'Adopt Tailwind CSS as the primary styling framework for the frontend redesign.', rationale:'Faster development, consistent design tokens.', done:false, assignee:'', due:'', priority:'', timestamp: Date.now()-7200000 },
+      { id:'e2', type:'A', text:'Set up CI/CD pipeline for staging environment.', done:true, assignee:'Arjun', due:'2025-04-18', priority:'high', timestamp: Date.now()-7100000 },
+      { id:'e3', type:'A', text:'Wireframes for onboarding flow v2.', done:false, assignee:'Riya', due:'2025-04-17', priority:'high', timestamp: Date.now()-7000000 },
+      { id:'e4', type:'I', text:'Discussed trade-offs between SSR and SPA architecture. No resolution yet.', done:false, assignee:'', due:'', priority:'', timestamp: Date.now()-6900000 },
+      { id:'e5', type:'A', text:'Draft technical spec for auth module refresh.', done:false, assignee:'Dev', due:'2025-04-16', priority:'mid', timestamp: Date.now()-6800000 },
+      { id:'e6', type:'D', text:'Release date moved to May 2nd — communicated to stakeholders.', rationale:'Buffer for QA cycle.', done:false, assignee:'', due:'', priority:'', timestamp: Date.now()-6700000 },
+      { id:'e7', type:'Q', text:'What is the fallback strategy if the third-party API is unavailable at launch?', done:false, assignee:'', due:'', priority:'', timestamp: Date.now()-6600000 },
+      { id:'e8', type:'S', text:'QA kickoff scheduled for April 21st at 10 AM.', done:false, assignee:'', due:'2025-04-21', priority:'', timestamp: Date.now()-6500000 },
+      { id:'e9', type:'A', text:'Update Confluence page with latest sprint scope.', done:true, assignee:'Pooja', due:'2025-04-15', priority:'low', timestamp: Date.now()-6400000 },
+      { id:'e10', type:'R', text:'Remind Arjun to share infrastructure cost breakdown by EOD Friday.', done:false, assignee:'Pooja', due:'2025-04-18', priority:'mid', timestamp: Date.now()-6300000 },
+      { id:'e11', type:'A', text:'Review pull requests backlog — 9 open PRs.', done:false, assignee:'Arjun', due:'2025-04-15', priority:'high', timestamp: Date.now()-6200000 },
+    ]
+  },
+  {
+    id: 's2', name: 'Design Review — Q2', date: '2025-04-07',
+    attendees: ['Pooja', 'Riya', 'Dev'],
+    entries: [
+      { id:'f1', type:'D', text:'Approved new design system color palette.', rationale:'Aligned with brand refresh.', done:false, assignee:'', due:'', priority:'', timestamp: Date.now()-86400000*7 },
+      { id:'f2', type:'A', text:'Audit all existing components for accessibility.', done:true, assignee:'Riya', due:'2025-04-10', priority:'high', timestamp: Date.now()-86400000*7+1000 },
+      { id:'f3', type:'A', text:'Prototype dark mode toggle.', done:true, assignee:'Dev', due:'2025-04-12', priority:'mid', timestamp: Date.now()-86400000*7+2000 },
+      { id:'f4', type:'I', text:'Debated icon library: Lucide vs Heroicons. Deferred.', done:false, assignee:'', due:'', priority:'', timestamp: Date.now()-86400000*7+3000 },
+      { id:'f5', type:'A', text:'Share design tokens JSON with engineering.', done:false, assignee:'Riya', due:'2025-04-09', priority:'high', timestamp: Date.now()-86400000*7+4000 },
+    ]
+  },
+  {
+    id: 's3', name: 'Stakeholder Briefing', date: '2025-03-28',
+    attendees: ['Pooja', 'Arjun'],
+    entries: [
+      { id:'g1', type:'D', text:'Budget approved for cloud infrastructure upgrade.', rationale:'Scale requirements.', done:false, assignee:'', due:'', priority:'', timestamp: Date.now()-86400000*17 },
+      { id:'g2', type:'A', text:'Prepare cost breakdown report.', done:true, assignee:'Arjun', due:'2025-03-31', priority:'high', timestamp: Date.now()-86400000*17+1000 },
+      { id:'g3', type:'A', text:'Book conference room for April board meeting.', done:true, assignee:'Pooja', due:'2025-03-30', priority:'low', timestamp: Date.now()-86400000*17+2000 },
+    ]
+  }
+];
+
+let currentFilter = 'all';
+
+// ══════════════ INIT ══════════════
+function launchApp() {
+  document.getElementById('landing').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  initAdminSelector();
+  currentSessionId = sessions[0].id;
+  renderSidebar();
+  renderSession();
+  updateCost();
+  document.getElementById('main-input').focus();
+}
+
+function initAdminSelector() {
+  const sel = document.getElementById('adminSelector');
+  ADMINS.forEach(a => {
+    const o = document.createElement('option');
+    o.value = a.id; o.textContent = a.name;
+    sel.appendChild(o);
+  });
+}
+
+function switchAdmin(id) { currentAdmin = id; renderAttendees(); }
+
+// ══════════════ SESSION ══════════════
+function renderSidebar() {
+  const el = document.getElementById('sessionList');
+  el.innerHTML = '';
+  sessions.slice().reverse().forEach(s => {
+    const score = computeHealth(s);
+    const scoreClass = score >= 70 ? 'score-high' : score >= 45 ? 'score-mid' : 'score-low';
+    const total = s.entries.filter(e=>e.type==='A').length;
+    const done = s.entries.filter(e=>e.type==='A'&&e.done).length;
+    const div = document.createElement('div');
+    div.className = 'session-item' + (s.id === currentSessionId ? ' active' : '');
+    div.innerHTML = `
+      <div class="session-date">${formatDate(s.date)}</div>
+      <div class="session-name">${s.name}</div>
+      <div class="session-meta">
+        <span class="session-score ${scoreClass}">${score}%</span>
+        <svg class="sparkline-mini" viewBox="0 0 80 16">${miniSparkline(s)}</svg>
+      </div>`;
+    div.onclick = () => { currentSessionId = s.id; renderSidebar(); renderSession(); };
+    el.appendChild(div);
+  });
+  renderTimeline();
+}
+
+function renderSession() {
+  const s = getSession();
+  if (!s) return;
+  document.getElementById('sessionTitleEdit').value = s.name;
+  renderEntries();
+  renderHealth();
+  renderAttendees();
+  renderTimeline();
+  populateAssignees();
+}
+
+function getSession() { return sessions.find(s => s.id === currentSessionId); }
+
+function updateSessionTitle(v) {
+  const s = getSession(); if (s) { s.name = v; renderSidebar(); }
+}
+
+// ══════════════ ENTRY INPUT ══════════════
+const inputEl = () => document.getElementById('main-input');
+
+document.addEventListener('DOMContentLoaded', () => {});
+
+window.addEventListener('load', () => {
+  document.getElementById('main-input').addEventListener('keydown', handleInputKey);
+});
+
+function handleInputKey(e) {
+  const val = e.target.value;
+
+  // Type shortcuts when input is empty
+  if (val === '' && 'DAISQR'.includes(e.key.toUpperCase())) {
+    e.preventDefault();
+    setType(e.key.toUpperCase());
+    return;
+  }
+
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    submitEntry();
+  }
+
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    e.target.value = '';
+    setType('D');
+  }
+
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    navigateCards(1);
+  }
+
+  if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    navigateCards(-1);
+  }
+}
+
+function setType(t) {
+  currentType = t;
+  document.querySelectorAll('.type-badge').forEach(b => b.classList.remove('active'));
+  const badge = document.querySelector(`.type-badge[data-type="${t}"]`);
+  if (badge) badge.classList.add('active');
+  document.getElementById('typeDot').style.background = TYPE_META[t].dot;
+  const actionFields = document.getElementById('actionFields');
+  if (t === 'A') actionFields.classList.add('show');
+  else actionFields.classList.remove('show');
+  const inp = inputEl();
+  const placeholder = {
+    D: 'Decision made… (immutable, with rationale)',
+    A: 'Action item… (assignee & due date below)',
+    I: 'Discussion point or info…',
+    S: 'Scheduled event…',
+    Q: 'Open question…',
+    R: 'Reminder…',
+  }[t];
+  inp.placeholder = placeholder;
+  inp.focus();
+}
+
+function submitEntry() {
+  const s = getSession(); if (!s) return;
+  const text = inputEl().value.trim();
+  if (!text) return;
+
+  const entry = {
+    id: 'e' + Date.now(),
+    type: currentType,
+    text,
+    done: false,
+    timestamp: Date.now(),
+    assignee: '',
+    due: '',
+    priority: '',
+    rationale: '',
+  };
+
+  if (currentType === 'D') {
+    entry.rationale = ''; // Could prompt for rationale
+  }
+
+  if (currentType === 'A') {
+    entry.assignee = document.getElementById('assigneeField').value;
+    entry.due = document.getElementById('dueDateField').value;
+    entry.priority = document.getElementById('priorityField').value;
+  }
+
+  s.entries.unshift(entry);
+  inputEl().value = '';
+  document.getElementById('dueDateField').value = '';
+  renderEntries();
+  renderHealth();
+  renderSidebar();
+}
+
+// ══════════════ RENDER ENTRIES ══════════════
+function renderEntries() {
+  const s = getSession(); if (!s) return;
+  const container = document.getElementById('entriesList');
+  let entries = s.entries;
+
+  // Filter
+  const today = new Date().toISOString().split('T')[0];
+  if (activeFilter === 'mine') {
+    const adminName = ADMINS.find(a=>a.id===currentAdmin)?.name.split(' ')[0] || '';
+    entries = entries.filter(e => e.assignee && e.assignee.toLowerCase().includes(adminName.toLowerCase()));
+  } else if (activeFilter === 'overdue') {
+    entries = entries.filter(e => e.due && e.due < today && !e.done);
+  } else if (activeFilter === 'high') {
+    entries = entries.filter(e => e.priority === 'high');
+  }
+
+  if (entries.length === 0) {
+    container.innerHTML = `<div class="empty-state"><div class="big">📋</div><div>${activeFilter === 'all' ? 'No entries yet. Start typing above.' : 'No entries match this filter.'}</div></div>`;
+    return;
+  }
+
+  container.innerHTML = '';
+  const today2 = new Date().toISOString().split('T')[0];
+
+  entries.forEach((entry, idx) => {
+    const isOverdue = entry.due && entry.due < today2 && !entry.done;
+    const card = document.createElement('div');
+    card.className = `entry-card type-${entry.type}`;
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('role', 'listitem');
+    card.dataset.id = entry.id;
+    card.dataset.idx = idx;
+
+    let metaHtml = '';
+    if (entry.assignee) metaHtml += `<span class="meta-chip">👤 ${entry.assignee}</span>`;
+    if (entry.due) metaHtml += `<span class="meta-chip ${isOverdue?'overdue-badge':''}">📅 ${entry.due}</span>`;
+    if (entry.priority) metaHtml += `<span class="priority-chip p-${entry.priority === 'high' ? 'high' : entry.priority === 'mid' ? 'mid' : 'low'}">${entry.priority.toUpperCase()}</span>`;
+    if (isOverdue) metaHtml += `<span class="overdue-badge">⚠ OVERDUE</span>`;
+    if (entry.rationale) metaHtml += `<span class="meta-chip" style="color:var(--text3);font-style:italic;font-size:10px">${entry.rationale}</span>`;
+
+    const hasComplete = entry.type === 'A' || entry.type === 'R';
+
+    card.innerHTML = `
+      ${hasComplete ? `<button class="complete-btn ${entry.done?'done':''}" onclick="toggleDone('${entry.id}')" title="Mark complete"></button>` : '<div style="width:16px;flex-shrink:0"></div>'}
+      <span class="entry-type-tag tag-${entry.type}">${TYPE_META[entry.type].label}</span>
+      <div class="entry-body">
+        <div class="entry-text" style="${entry.done?'text-decoration:line-through;opacity:0.5':''}">${escHtml(entry.text)}</div>
+        ${metaHtml ? `<div class="entry-meta-row">${metaHtml}</div>` : ''}
+      </div>
+      <div class="entry-actions-row">
+        <button class="icon-btn" onclick="deleteEntry('${entry.id}')" title="Delete">✕</button>
+      </div>`;
+
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Delete' || e.key === 'Backspace') {
+        if (e.shiftKey) { deleteEntry(entry.id); }
+      }
+      if (e.key === 'Enter' && hasComplete) toggleDone(entry.id);
+      if (e.key === 'ArrowDown') { e.preventDefault(); navigateCards(1); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); navigateCards(-1); }
+    });
+
+    container.appendChild(card);
+  });
+
+  renderStats();
+}
+
+function toggleDone(id) {
+  const s = getSession(); if (!s) return;
+  const e = s.entries.find(x=>x.id===id);
+  if (e) { e.done = !e.done; renderEntries(); renderHealth(); renderSidebar(); }
+}
+
+function deleteEntry(id) {
+  const s = getSession(); if (!s) return;
+  s.entries = s.entries.filter(e => e.id !== id);
+  renderEntries(); renderHealth(); renderSidebar();
+}
+
+function navigateCards(dir) {
+  const cards = [...document.querySelectorAll('.entry-card')];
+  if (!cards.length) { inputEl().focus(); return; }
+  const focused = document.activeElement;
+  const idx = cards.indexOf(focused);
+  if (idx === -1) {
+    cards[dir === 1 ? 0 : cards.length - 1].focus();
+  } else {
+    const next = idx + dir;
+    if (next < 0) inputEl().focus();
+    else if (next >= cards.length) inputEl().focus();
+    else cards[next].focus();
+  }
+}
+
+function setFilter(f, btn) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderEntries();
+}
+
+// ══════════════ HEALTH SCORE ══════════════
+function computeHealth(s) {
+  const total = s.entries.length;
+  if (!total) return 0;
+
+  const decisions = s.entries.filter(e => e.type === 'D').length;
+  const discussions = s.entries.filter(e => e.type === 'I').length;
+  const actions = s.entries.filter(e => e.type === 'A').length;
+  const attributed = s.entries.filter(e => e.type === 'A' && e.assignee).length;
+
+  const decScore = total > 0 ? Math.min(1, decisions / Math.max(1, discussions) * 0.8 + decisions/total * 0.5) : 0;
+  const attScore = actions > 0 ? attributed / actions : 0;
+  const resScore = (discussions > 0) ? Math.min(1, decisions / discussions) : (decisions > 0 ? 1 : 0.3);
+
+  const health = Math.round((decScore * 0.4 + attScore * 0.35 + resScore * 0.25) * 100);
+  return Math.min(100, Math.max(0, health));
+}
+
+function renderHealth() {
+  const s = getSession(); if (!s) return;
+  const total = s.entries.length;
+  const decisions = s.entries.filter(e=>e.type==='D').length;
+  const discussions = s.entries.filter(e=>e.type==='I').length;
+  const actions = s.entries.filter(e=>e.type==='A').length;
+  const attributed = s.entries.filter(e=>e.type==='A'&&e.assignee).length;
+
+  const health = computeHealth(s);
+
+  const decPct = total > 0 ? Math.round((decisions/Math.max(1,total+discussions))*100) : 0;
+  const attPct = actions > 0 ? Math.round(attributed/actions*100) : 0;
+  const resPct = discussions > 0 ? Math.min(100, Math.round(decisions/discussions*100)) : (decisions > 0 ? 100 : 0);
+
+  // Update ring
+  const circ = 150.8;
+  const offset = circ - (health / 100 * circ);
+  document.getElementById('scoreArc').style.strokeDashoffset = offset;
+  document.getElementById('scoreArc').style.stroke = health >= 70 ? 'var(--decision)' : health >= 45 ? 'var(--action)' : 'var(--danger)';
+  document.getElementById('scoreText').textContent = health + '%';
+
+  const scoreLabel = document.getElementById('healthScoreLabel');
+  scoreLabel.textContent = health + '%';
+  scoreLabel.style.color = health >= 70 ? 'var(--decision)' : health >= 45 ? 'var(--action)' : 'var(--danger)';
+
+  const set = (id, val) => {
+    document.getElementById('bar-'+id).style.width = val + '%';
+    document.getElementById('val-'+id).textContent = val + '%';
+  };
+  set('dec', decPct);
+  set('att', attPct);
+  set('res', resPct);
+}
+
+function renderStats() {
+  const s = getSession(); if (!s) return;
+  const today = new Date().toISOString().split('T')[0];
+  const actions = s.entries.filter(e=>e.type==='A');
+  document.getElementById('stat-total').textContent = s.entries.length;
+  document.getElementById('stat-actions').textContent = actions.length;
+  document.getElementById('stat-done').textContent = actions.filter(e=>e.done).length;
+  document.getElementById('stat-overdue').textContent = actions.filter(e=>e.due&&e.due<today&&!e.done).length;
+}
+
+// ══════════════ ATTENDEES ══════════════
+function renderAttendees() {
+  const s = getSession(); if (!s) return;
+  const list = document.getElementById('attendeeList');
+  list.innerHTML = '';
+  const adminFirstName = ADMINS.find(a=>a.id===currentAdmin)?.name.split(' ')[0] || '';
+  document.getElementById('attendeeCountLabel').textContent = s.attendees.length;
+
+  s.attendees.forEach(name => {
+    const admin = ADMINS.find(a => a.name.split(' ')[0] === name);
+    const isActive = name === adminFirstName;
+    const div = document.createElement('div');
+    div.className = 'attendee-row' + (isActive ? ' active-admin' : '');
+    const initials = name.split(' ').map(n=>n[0]).join('').toUpperCase();
+    const color = admin?.color || '#666';
+    const bg = admin?.bg || '#1a1a24';
+    const actionCount = s.entries.filter(e=>e.type==='A'&&e.assignee===name).length;
+    div.innerHTML = `
+      <div class="attendee-avatar" style="background:${bg};color:${color}">${initials}</div>
+      <div>
+        <div class="attendee-name">${name} ${isActive?'<span style="font-size:9px;color:var(--accent2)">(you)</span>':''}</div>
+        <div class="attendee-role">${admin?.role || 'Attendee'}</div>
+      </div>
+      ${actionCount > 0 ? `<span class="attendee-count">${actionCount} items</span>` : ''}
+    `;
+    list.appendChild(div);
+  });
+}
+
+function populateAssignees() {
+  const s = getSession(); if (!s) return;
+  const sel = document.getElementById('assigneeField');
+  sel.innerHTML = '<option value="">— pick —</option>';
+  s.attendees.forEach(name => {
+    const o = document.createElement('option');
+    o.value = name; o.textContent = name;
+    sel.appendChild(o);
+  });
+}
+
+// ══════════════ TIMELINE ══════════════
+function miniSparkline(s) {
+  const actions = s.entries.filter(e=>e.type==='A');
+  const total = actions.length;
+  if (!total) return '';
+  // Create 5 fake points representing completion trajectory
+  const doneRate = actions.filter(e=>e.done).length / total;
+  const pts = [0.1, 0.2, 0.3+doneRate*0.2, 0.5+doneRate*0.2, doneRate];
+  const w = 80, h = 16;
+  const points = pts.map((v, i) => `${i*(w/(pts.length-1))},${h - v*(h-2)-1}`).join(' ');
+  return `<polyline points="${points}" fill="none" stroke="var(--decision)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>`;
+}
+
+function renderTimeline() {
+  const panel = document.getElementById('timelinePanel');
+  panel.innerHTML = '';
+  sessions.slice().reverse().forEach((s, idx) => {
+    const score = computeHealth(s);
+    const actions = s.entries.filter(e=>e.type==='A');
+    const done = actions.filter(e=>e.done).length;
+    const item = document.createElement('div');
+    item.className = 'timeline-item';
+    const isLast = idx === sessions.length - 1;
+    item.innerHTML = `
+      <div class="tl-line-wrap">
+        <div class="tl-dot ${s.id === currentSessionId ? 'current' : ''}"></div>
+        ${!isLast ? '<div class="tl-line"></div>' : ''}
+      </div>
+      <div class="tl-content">
+        <div class="tl-date">${formatDate(s.date)}</div>
+        <div class="tl-name">${s.name}</div>
+        <div class="tl-score" style="color:${score>=70?'var(--decision)':score>=45?'var(--action)':'var(--danger)'}">${score}% health · ${done}/${actions.length} done</div>
+        <svg class="tl-sparkline" viewBox="0 0 120 20">${tlSparkline(s)}</svg>
+      </div>`;
+    item.style.cursor = 'pointer';
+    item.onclick = () => { currentSessionId = s.id; renderSidebar(); renderSession(); };
+    panel.appendChild(item);
+  });
+}
+
+function tlSparkline(s) {
+  const actions = s.entries.filter(e=>e.type==='A');
+  const total = actions.length;
+  if (!total) return '';
+  const doneRate = actions.filter(e=>e.done).length / total;
+  const pts = [0.05, 0.15, 0.25+doneRate*0.2, 0.45+doneRate*0.2, 0.6+doneRate*0.15, doneRate];
+  const w = 120, h = 20;
+  const points = pts.map((v, i) => `${i*(w/(pts.length-1))},${h - v*(h-4)-2}`).join(' ');
+  const areaPoints = `0,${h} ${points} ${w},${h}`;
+  return `
+    <defs><linearGradient id="sg${s.id}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="var(--decision)" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="var(--decision)" stop-opacity="0"/>
+    </linearGradient></defs>
+    <polygon points="${areaPoints}" fill="url(#sg${s.id})"/>
+    <polyline points="${points}" fill="none" stroke="var(--decision)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+
+function renderTimelineTab() {
+  const container = document.getElementById('timelineTabContent');
+  container.innerHTML = '';
+  sessions.slice().reverse().forEach(s => {
+    const score = computeHealth(s);
+    const today = new Date().toISOString().split('T')[0];
+    const actions = s.entries.filter(e=>e.type==='A');
+    const done = actions.filter(e=>e.done).length;
+    const overdue = actions.filter(e=>e.due&&e.due<today&&!e.done).length;
+
+    const block = document.createElement('div');
+    block.style.cssText = 'margin-bottom:24px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;overflow:hidden';
+    block.innerHTML = `
+      <div style="padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <div style="font-size:11px;color:var(--text3);font-family:'IBM Plex Mono',monospace;margin-bottom:2px">${formatDate(s.date)}</div>
+          <div style="font-size:15px;font-weight:600">${s.name}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:18px;font-weight:600;color:${score>=70?'var(--decision)':score>=45?'var(--action)':'var(--danger)'}">${score}%</div>
+          <div style="font-size:10px;color:var(--text3)">health score</div>
+        </div>
+      </div>
+      <div style="padding:12px 16px;display:flex;gap:16px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--border)">
+        <span style="font-size:12px;color:var(--text2)">${done}/${actions.length} actions complete</span>
+        ${overdue > 0 ? `<span style="font-size:11px;background:rgba(251,191,36,0.15);color:var(--amber);border-radius:4px;padding:2px 8px;font-weight:600">${overdue} overdue</span>` : ''}
+        <svg style="flex:1;min-width:100px;height:24px" viewBox="0 0 200 24">${tlSparkline2(s)}</svg>
+      </div>
+      <div style="padding:10px 16px">
+        ${actions.slice(0,5).map(e=>`
+          <div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border)">
+            <div style="width:8px;height:8px;border-radius:50%;background:${e.done?'var(--decision)':e.due&&e.due<today?'var(--amber)':'var(--border2)'};flex-shrink:0"></div>
+            <span style="font-size:12px;color:${e.done?'var(--text3)':'var(--text)'};${e.done?'text-decoration:line-through':''};flex:1">${escHtml(e.text)}</span>
+            ${e.assignee?`<span style="font-size:10px;color:var(--text3)">${e.assignee}</span>`:''}
+          </div>`).join('')}
+        ${actions.length > 5 ? `<div style="font-size:11px;color:var(--text3);padding-top:6px">+${actions.length-5} more actions</div>` : ''}
+      </div>`;
+    container.appendChild(block);
+  });
+}
+
+function tlSparkline2(s) {
+  const actions = s.entries.filter(e=>e.type==='A');
+  const total = actions.length;
+  if (!total) return '';
+  const doneRate = actions.filter(e=>e.done).length / total;
+  const pts = [0.05, 0.15, 0.3+doneRate*0.2, 0.5+doneRate*0.2, 0.65+doneRate*0.15, doneRate];
+  const w = 200, h = 24;
+  const points = pts.map((v, i) => `${i*(w/(pts.length-1))},${h - v*(h-4)-2}`).join(' ');
+  return `<polyline points="${points}" fill="none" stroke="var(--decision)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>`;
+}
+
+// ══════════════ DIGEST ══════════════
+function renderDigest() {
+  const container = document.getElementById('digestContent');
+  const today = new Date().toISOString().split('T')[0];
+  const adminFirstName = ADMINS.find(a=>a.id===currentAdmin)?.name.split(' ')[0] || '';
+  let overdue = [], upcoming = [];
+
+  sessions.forEach(s => {
+    s.entries.forEach(e => {
+      if (e.type === 'A' && !e.done) {
+        if (e.due && e.due < today) overdue.push({...e, sessionName: s.name});
+        else if (e.due) upcoming.push({...e, sessionName: s.name});
+      }
+    });
+  });
+
+  upcoming.sort((a,b) => a.due.localeCompare(b.due));
+
+  let html = `<div style="margin-bottom:20px"><div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px">Weekly Digest for ${ADMINS.find(a=>a.id===currentAdmin)?.name}</div><div style="font-size:11px;color:var(--text3);font-family:'IBM Plex Mono',monospace">${new Date().toDateString()}</div></div>`;
+
+  if (overdue.length) {
+    html += `<div style="margin-bottom:16px"><div style="font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--amber);margin-bottom:8px">⚠ Overdue (${overdue.length})</div>`;
+    html += overdue.map(e=>`<div style="padding:8px 12px;background:rgba(251,191,36,0.05);border:1px solid rgba(251,191,36,0.2);border-radius:6px;margin-bottom:4px"><div style="font-size:12px">${escHtml(e.text)}</div><div style="font-size:10px;color:var(--text3);margin-top:2px">${e.sessionName} · due ${e.due} · ${e.assignee||'unassigned'}</div></div>`).join('');
+    html += `</div>`;
+  }
+
+  if (upcoming.length) {
+    html += `<div style="margin-bottom:16px"><div style="font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--info);margin-bottom:8px">📅 Upcoming (${upcoming.length})</div>`;
+    html += upcoming.slice(0,8).map(e=>`<div style="padding:8px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;margin-bottom:4px"><div style="font-size:12px">${escHtml(e.text)}</div><div style="font-size:10px;color:var(--text3);margin-top:2px">${e.sessionName} · due ${e.due} · ${e.assignee||'unassigned'}</div></div>`).join('');
+    html += `</div>`;
+  }
+
+  html += `<div style="margin-top:16px;display:flex;gap:8px"><button class="btn-sm btn-primary-sm" onclick="copyDigest()">Copy Digest to Clipboard</button></div>`;
+
+  container.innerHTML = html;
+
+  window._digestText = generateDigestText(overdue, upcoming);
+}
+
+function generateDigestText(overdue, upcoming) {
+  const admin = ADMINS.find(a=>a.id===currentAdmin);
+  let text = `WEEKLY DIGEST — ${admin?.name}\n${new Date().toDateString()}\n${'─'.repeat(40)}\n\n`;
+  if (overdue.length) {
+    text += `⚠ OVERDUE (${overdue.length})\n`;
+    overdue.forEach(e => { text += `  • [${e.sessionName}] ${e.text}\n    Due: ${e.due} · Assignee: ${e.assignee||'—'}\n`; });
+    text += '\n';
+  }
+  if (upcoming.length) {
+    text += `📅 UPCOMING (${upcoming.length})\n`;
+    upcoming.slice(0,8).forEach(e => { text += `  • [${e.sessionName}] ${e.text}\n    Due: ${e.due} · Assignee: ${e.assignee||'—'}\n`; });
+  }
+  return text;
+}
+
+function copyDigest() {
+  navigator.clipboard.writeText(window._digestText || '').then(() => alert('Digest copied to clipboard!'));
+}
+
+// ══════════════ TAB SWITCH ══════════════
+function switchTab(tab, btn) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.tab-view').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  if (tab === 'timeline') renderTimelineTab();
+  if (tab === 'digest') renderDigest();
+}
+
+// ══════════════ SESSION MANAGEMENT ══════════════
+function showNewSession() {
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('newSessionDate').value = today;
+  document.getElementById('newSessionName').value = '';
+  document.getElementById('newSessionAttendees').value = 'Pooja, Arjun, Riya, Dev';
+  document.getElementById('newSessionModal').classList.add('show');
+  setTimeout(() => document.getElementById('newSessionName').focus(), 100);
+}
+
+function createSession() {
+  const name = document.getElementById('newSessionName').value.trim();
+  const date = document.getElementById('newSessionDate').value;
+  const attendeesRaw = document.getElementById('newSessionAttendees').value;
+  if (!name || !date) { alert('Please enter a name and date.'); return; }
+  const attendees = attendeesRaw.split(',').map(s=>s.trim()).filter(Boolean);
+  const s = { id: 's'+Date.now(), name, date, attendees: attendees.length ? attendees : ['You'], entries: [] };
+  sessions.push(s);
+  sessions.sort((a,b) => b.date.localeCompare(a.date));
+  currentSessionId = s.id;
+  closeModal('newSessionModal');
+  renderSidebar();
+  renderSession();
+}
+
+// ══════════════ EXPORT ══════════════
+function showExport() {
+  const s = getSession(); if (!s) return;
+  const today = new Date().toISOString().split('T')[0];
+  const score = computeHealth(s);
+  let text = `MEETING DEBRIEF — ${s.name}\nDate: ${s.date} · Health Score: ${score}%\n${'═'.repeat(50)}\n\n`;
+
+  const types = ['D','A','I','S','Q','R'];
+  types.forEach(t => {
+    const items = s.entries.filter(e=>e.type===t);
+    if (!items.length) return;
+    text += `${TYPE_META[t].label.toUpperCase()}S\n${'─'.repeat(30)}\n`;
+    items.forEach((e,i) => {
+      text += `${i+1}. ${e.text}`;
+      if (e.assignee) text += ` → ${e.assignee}`;
+      if (e.due) text += ` [due ${e.due}]`;
+      if (e.priority) text += ` [${e.priority.toUpperCase()}]`;
+      if (e.done) text += ` ✓`;
+      if (e.due && e.due < today && !e.done) text += ` ⚠ OVERDUE`;
+      text += '\n';
+      if (e.rationale) text += `   Rationale: ${e.rationale}\n`;
+    });
+    text += '\n';
+  });
+
+  text += `${'─'.repeat(50)}\nGenerated by PS-10 · ${new Date().toLocaleString()}`;
+  document.getElementById('exportPreview').textContent = text;
+  document.getElementById('exportModal').classList.add('show');
+  window._exportText = text;
+}
+
+function copyExport() {
+  navigator.clipboard.writeText(window._exportText || '').then(() => { closeModal('exportModal'); alert('Copied to clipboard! Ready to paste into Slack.'); });
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+// ══════════════ COST CALC ══════════════
+function updateCost() {
+  const s = getSession();
+  const attendees = s ? s.attendees.length : 4;
+  const dur = parseFloat(document.getElementById('calcDuration').value) || 0;
+  const rate = parseFloat(document.getElementById('calcRate').value) || 0;
+  const cost = Math.round(attendees * (dur/60) * rate);
+  document.getElementById('costVal').textContent = '₹' + cost.toLocaleString('en-IN');
+}
+
+// ══════════════ UTILS ══════════════
+function formatDate(d) {
+  return new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// Keyboard shortcut global
+document.addEventListener('keydown', (e) => {
+  // If we're in app and not in an input, focus the main input
+  if (document.getElementById('app').style.display !== 'none') {
+    if (e.target === document.body || e.target === document.documentElement) {
+      if ('DAISQR'.includes(e.key.toUpperCase())) {
+        inputEl().focus();
+      }
+    }
+  }
+});
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', (e) => { if (e.target === m) m.classList.remove('show'); });
+});
+
+</script>
+</body>
+</html>
